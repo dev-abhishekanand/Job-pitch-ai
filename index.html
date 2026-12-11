@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>JobPitch AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased pb-12">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-20 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white">JP</div>
+      <h1 class="font-semibold text-lg tracking-tight">JobPitch AI</h1>
+    </div>
+    <button onclick="toggleSettings(true)" class="text-sm bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
+      <span>⚙️</span> Profile & API
+    </button>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Missing API Key Banner -->
+    <div id="apiWarning" class="hidden bg-amber-950/60 border border-amber-700/70 text-amber-200 text-xs p-3 rounded-xl flex items-center justify-between">
+      <span>Add your free Gemini API Key & Resume first.</span>
+      <button onclick="toggleSettings(true)" class="underline font-semibold ml-2">Setup</button>
+    </div>
+
+    <!-- Input Card -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 shadow-lg">
+      <div>
+        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">
+          1. Upload Screenshot (LinkedIn / JD)
+        </label>
+        <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer bg-slate-950/50 hover:border-indigo-500 transition">
+          <div id="uploadPlaceholder" class="text-center px-3">
+            <p class="text-sm text-slate-300 font-medium">📸 Tap to pick screenshot</p>
+            <p class="text-xs text-slate-500 mt-1">Supports PNG, JPG, WEBP</p>
+          </div>
+          <img id="imagePreview" class="hidden h-24 object-contain rounded-lg" alt="Preview" />
+          <input id="imageInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+        </label>
+        <button id="clearImgBtn" onclick="clearImage()" class="hidden text-xs text-rose-400 mt-1.5 underline">Remove screenshot</button>
+      </div>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-800"></div>
+        <span class="flex-shrink mx-3 text-xs text-slate-500 uppercase">and / or paste text</span>
+        <div class="flex-grow border-t border-slate-800"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+          2. Job Description or Post Text
+        </label>
+        <textarea id="jdText" rows="4" placeholder="Paste LinkedIn post, recruiter bio, or job description here..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <button id="analyzeBtn" onclick="analyzeContent()"
+        class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
+        <span>✨ Analyze & Draft Email</span>
+      </button>
+    </section>
+
+    <!-- Error Box -->
+    <div id="errorBox" class="hidden bg-rose-950/70 border border-rose-800 text-rose-200 text-xs p-3.5 rounded-xl"></div>
+
+    <!-- Output Card -->
+    <section id="resultSection" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 shadow-lg">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <span id="metaCompany" class="text-xs font-semibold text-indigo-400 uppercase"></span>
+          <h2 id="metaRole" class="text-base font-bold text-white"></h2>
+        </div>
+        <span id="metaRecipient" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full"></span>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Recipient Email</label>
+        <input id="outEmail" type="email" placeholder="No email found — enter manually or copy DM below"
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Subject Line</label>
+        <input id="outSubject" type="text"
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Email / Pitch Body</label>
+        <textarea id="outBody" rows="8"
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="openMailApp()"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+          <span>✉️</span> Open Mail App
+        </button>
+        <button id="copyDmBtn" onclick="copyForDM()"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+          <span>📋</span> Copy for DM
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-base">Profile & Free API Settings</h3>
+        <button onclick="toggleSettings(false)" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Google Gemini API Key (Free)</label>
+        <input id="cfgApiKey" type="password" placeholder="AIzaSy..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100" />
+        <p class="text-[11px] text-slate-500 mt-1">Stored locally on your phone only. Get one at aistudio.google.com</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Your Full Name</label>
+        <input id="cfgName" type="text" placeholder="e.g., Abhishek Anand"
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Resume Link / Portfolio / GitHub</label>
+        <input id="cfgLinks" type="text" placeholder="https://drive.google.com/... | github.com/..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Your Experience & Key Skills Summary</label>
+        <textarea id="cfgResume" rows="5" placeholder="e.g., Frontend & Full-Stack Developer with 3.5+ years experience in React.js, JavaScript, Node.js, REST APIs, performance optimization..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100"></textarea>
+      </div>
+
+      <button onclick="saveSettings()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl">
+        Save Settings
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let base64Image = null;
+    let imageMimeType = "image/jpeg";
+
+    // Load saved profile on startup
+    window.addEventListener("DOMContentLoaded", () => {
+      const cfg = getConfig();
+      document.getElementById("cfgApiKey").value = cfg.apiKey || "";
+      document.getElementById("cfgName").value = cfg.name || "";
+      document.getElementById("cfgLinks").value = cfg.links || "";
+      document.getElementById("cfgResume").value = cfg.resume || "";
+      if (!cfg.apiKey) document.getElementById("apiWarning").classList.remove("hidden");
+    });
+
+    function getConfig() {
+      return JSON.parse(localStorage.getItem("jobpitch_cfg") || "{}");
+    }
+
+    function toggleSettings(show) {
+      document.getElementById("settingsModal").classList.toggle("hidden", !show);
+    }
+
+    function saveSettings() {
+      const cfg = {
+        apiKey: document.getElementById("cfgApiKey").value.trim(),
+        name: document.getElementById("cfgName").value.trim(),
+        links: document.getElementById("cfgLinks").value.trim(),
+        resume: document.getElementById("cfgResume").value.trim()
+      };
+      localStorage.setItem("jobpitch_cfg", JSON.stringify(cfg));
+      document.getElementById("apiWarning").classList.toggle("hidden", !!cfg.apiKey);
+      toggleSettings(false);
+    }
+
+    // Compress image on mobile before converting to base64
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 1024;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          base64Image = dataUrl.split(",")[1];
+          imageMimeType = "image/jpeg";
+
+          const preview = document.getElementById("imagePreview");
+          preview.src = dataUrl;
+          preview.classList.remove("hidden");
+          document.getElementById("uploadPlaceholder").classList.add("hidden");
+          document.getElementById("clearImgBtn").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      base64Image = null;
+      document.getElementById("imageInput").value = "";
+      document.getElementById("imagePreview").classList.add("hidden");
+      document.getElementById("uploadPlaceholder").classList.remove("hidden");
+      document.getElementById("clearImgBtn").classList.add("hidden");
+    }
+
+    async function analyzeContent() {
+      const cfg = getConfig();
+      const jdText = document.getElementById("jdText").value.trim();
+      const errorBox = document.getElementById("errorBox");
+      const btn = document.getElementById("analyzeBtn");
+
+      errorBox.classList.add("hidden");
+
+      if (!cfg.apiKey) {
+        toggleSettings(true);
+        return;
+      }
+      if (!jdText && !base64Image) {
+        showError("Please upload a screenshot or paste job text first.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">⏳ Extracting & Writing Pitch...</span>`;
+
+      const systemPrompt = `You are an expert career outreach assistant. Analyze the provided job description, LinkedIn post, or screenshot.
+Extract the hiring details and write a concise, high-converting cold email or application pitch tailored to the candidate's profile.
+
+CANDIDATE PROFILE:
+- Name: ${cfg.name || "Candidate"}
+- Links (Resume/Portfolio): ${cfg.links || "Not provided"}
+- Summary & Skills: ${cfg.resume || "Experienced software professional"}
+
+RULES:
+1. Keep the email under 140 words, confident, specific to the role/company, and free of generic fluff.
+2. Include the candidate's resume/portfolio link naturally near the sign-off if provided.
+3. If no email address is visible in the text or screenshot, set "recipient_email" to "".
+4. Respond ONLY with valid JSON matching this exact schema:
+{
+  "company": "Company Name or Unknown",
+  "role": "Job Title or Opportunity",
+  "recipient_name": "Recruiter/Poster Name or Hiring Team",
+  "recipient_email": "extracted@email.com or empty string",
+  "subject": "Specific, crisp subject line",
+  "email_body": "Full email body with greeting and sign-off"
+}`;
+
+      const parts = [{ text: systemPrompt }];
+      if (jdText) parts.push({ text: `JOB / POST CONTENT:\n${jdText}` });
+      if (base64Image) {
+        parts.push({
+          inline_data: { mime_type: imageMimeType, data: base64Image }
+        });
+      }
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.4
+              }
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "API request failed");
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        const parsed = JSON.parse(rawText);
+
+        document.getElementById("metaCompany").textContent = parsed.company || "Company";
+        document.getElementById("metaRole").textContent = parsed.role || "Role";
+        document.getElementById("metaRecipient").textContent = parsed.recipient_name || "Hiring Team";
+        document.getElementById("outEmail").value = parsed.recipient_email || "";
+        document.getElementById("outSubject").value = parsed.subject || "";
+        document.getElementById("outBody").value = parsed.email_body || "";
+
+        document.getElementById("resultSection").classList.remove("hidden");
+        document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        showError("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>✨ Analyze & Draft Email</span>`;
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function openMailApp() {
+      const to = document.getElementById("outEmail").value.trim();
+      const subject = encodeURIComponent(document.getElementById("outSubject").value.trim());
+      const body = encodeURIComponent(document.getElementById("outBody").value.trim());
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    async function copyForDM() {
+      const body = document.getElementById("outBody").value.trim();
+      await navigator.clipboard.writeText(body);
+      const btn = document.getElementById("copyDmBtn");
+      btn.innerHTML = `<span>✅</span> Copied!`;
+      setTimeout(() => {
+        btn.innerHTML = `<span>📋</span> Copy for DM`;
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
