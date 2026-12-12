@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -520,14 +521,16 @@
       const company = (document.getElementById("tplTargetCompany")?.value || "").trim() || "[Company]";
       const role = (document.getElementById("tplTargetRole")?.value || "").trim() || "Frontend / React Engineer";
       const myName = cfg.name || "Abhishek Anand";
-      const resume = cfg.resumeLink || "[Resume Link]";
-      const github = cfg.github || "[GitHub Link]";
-      const portfolio = cfg.portfolio || "[Portfolio Link]";
+      const resume = normalizeUrl(cfg.resumeLink) || "[Resume Link]";
+      const github = normalizeUrl(cfg.github) || "[GitHub Link]";
+      const portfolio = normalizeUrl(cfg.portfolio) || "[Portfolio Link]";
 
       document.getElementById("tplTextHM").value =
 `Hi ${name}, I saw ${company} is hiring for ${role} and wanted to reach out directly. I’m a Frontend Engineer with 3.5+ years of experience in React.js, Next.js, and TypeScript (Immediate Joiner, 0 days notice), having scaled production apps to 10,000+ MAUs and cut page load latency by up to 45%.
 
-Resume: ${resume}
+Resume:
+${resume}
+
 Portfolio: ${portfolio}
 
 Open to a quick chat if my background aligns with your team?
@@ -536,19 +539,33 @@ Open to a quick chat if my background aligns with your team?
       document.getElementById("tplTextEng").value =
 `Hi ${name}, I’ve been following ${company}’s engineering work and noticed the opening for ${role}. With 3.5+ years working on React, TypeScript, TanStack Query/Redux, and UI performance optimization, I’d love to be considered.
 
-If you’re open to referring or pointing me to the right hiring contact, here’s my resume (${resume}) and GitHub (${github}). Thanks so much!
+If you’re open to referring or pointing me to the right hiring contact, here is my resume and GitHub:
+
+Resume:
+${resume}
+
+GitHub: ${github}
+
+Thanks so much!
 – ${myName}`;
 
       document.getElementById("tplTextFounder").value =
 `Hi ${name}, shipping fast, reliable product UIs at ${company} is exciting—I’m a Frontend Engineer with 3.5+ years of React.js, Next.js, and TypeScript experience (Immediate Joiner) who has built scalable apps (10,000+ MAUs, 99.9% uptime, design systems, and WebSockets).
 
-Resume: ${resume} | Portfolio: ${portfolio}
+Resume:
+${resume}
+
+Portfolio: ${portfolio}
 
 Would love to connect if you need strong frontend execution on ${company}.
 – ${myName}`;
 
       document.getElementById("tplTextFollow").value =
-`Hi ${name}, bumping this gently in case it got buried—still very excited about the ${role} opportunity at ${company} (Immediate Joiner, 3.5+ yrs React/Next.js/TS). Here’s my resume again for quick reference: ${resume}. Thanks, ${myName}`;
+`Hi ${name}, bumping this gently in case it got buried—still very excited about the ${role} opportunity at ${company} (Immediate Joiner, 3.5+ yrs React/Next.js/TS). Here is my resume again for quick reference:
+
+${resume}
+
+Thanks, ${myName}`;
     }
 
     async function exportSyncCode() {
@@ -657,11 +674,12 @@ Would love to connect if you need strong frontend execution on ${company}.
       btn.disabled = true;
       btn.innerHTML = `<span class="animate-pulse">⏳ Analyzing with auto-fallback...</span>`;
 
+      const normalizedResume = normalizeUrl(cfg.resumeLink);
       const linksBlock = [
-        cfg.resumeLink ? `Resume: ${cfg.resumeLink}` : "",
-        cfg.portfolio ? `Portfolio: ${cfg.portfolio}` : "",
-        cfg.github ? `GitHub: ${cfg.github}` : "",
-        cfg.linkedin ? `LinkedIn: ${cfg.linkedin}` : ""
+        normalizedResume ? `Resume: ${normalizedResume}` : "",
+        cfg.portfolio ? `Portfolio: ${normalizeUrl(cfg.portfolio)}` : "",
+        cfg.github ? `GitHub: ${normalizeUrl(cfg.github)}` : "",
+        cfg.linkedin ? `LinkedIn: ${normalizeUrl(cfg.linkedin)}` : ""
       ].filter(Boolean).join(" | ") || "Not provided";
 
       const systemPrompt = `You are an expert career outreach assistant. Analyze the provided job description, forwarded Telegram/WhatsApp hiring message, LinkedIn post, or screenshot (ignore chat timestamps, emojis, or forwarded headers unless relevant).
@@ -678,7 +696,7 @@ CANDIDATE PROFILE:
 RULES:
 1. If an email is explicitly listed in the text/image, put it in "recipient_email"; otherwise "".
 2. If a specific poster/referrer name is mentioned, put it in "referrer_name"; otherwise "".
-3. Always embed "${cfg.resumeLink || "[Resume Link]"}" cleanly inside both "direct_body" and "referral_body".
+3. Always put the full https:// resume link (${normalizedResume || "[Resume Link]"}) on its own clean line (never wrapped in parentheses or brackets) inside both "direct_body" and "referral_body".
 4. Respond ONLY with valid JSON matching this exact schema:
 {
   "company": "Company Name or Unknown",
@@ -724,18 +742,21 @@ RULES:
             const parsed = JSON.parse(rawText);
             usedModel = model;
 
+            const cleanDirectBody = formatMailBody(parsed.direct_body || "", cfg.resumeLink);
+            const cleanReferralBody = formatMailBody(parsed.referral_body || "", cfg.resumeLink);
+
             document.getElementById("metaCompany").textContent = parsed.company || "Company";
             document.getElementById("metaRole").textContent = `${parsed.role || "Role"} · via ${usedModel}`;
             document.getElementById("metaRecipient").textContent = parsed.recipient_name || "Hiring Team";
 
             document.getElementById("outEmail").value = parsed.recipient_email || "";
             document.getElementById("outSubject").value = parsed.direct_subject || "";
-            document.getElementById("outBody").value = parsed.direct_body || "";
+            document.getElementById("outBody").value = cleanDirectBody;
 
             document.getElementById("refName").value = parsed.referrer_name || "";
             document.getElementById("refEmail").value = "";
             document.getElementById("refSubject").value = parsed.referral_subject || `Referral Request: ${parsed.role || "Frontend Role"} – ${cfg.name || "Abhishek Anand"}`;
-            document.getElementById("refBody").value = parsed.referral_body || "";
+            document.getElementById("refBody").value = cleanReferralBody;
 
             const resSec = document.getElementById("resultSection");
             resSec.classList.remove("hidden");
@@ -746,8 +767,8 @@ RULES:
               company: parsed.company || "Company",
               role: parsed.role || "Role",
               email: parsed.recipient_email || "",
-              directBody: parsed.direct_body || "",
-              referralBody: parsed.referral_body || "",
+              directBody: cleanDirectBody,
+              referralBody: cleanReferralBody,
               date: new Date().toLocaleDateString()
             };
             const updatedLogs = [newLog, ...cachedLogs].slice(0, 40);
@@ -826,17 +847,49 @@ RULES:
       box.classList.remove("hidden");
     }
 
+    function normalizeUrl(url) {
+      const clean = (url || "").trim();
+      if (!clean) return "";
+      if (/^https?:\/\//i.test(clean)) return clean;
+      return `https://${clean}`;
+    }
+
+    function formatMailBody(bodyText, resumeLink) {
+      let out = bodyText || "";
+      const normalized = normalizeUrl(resumeLink);
+
+      if (normalized) {
+        out = out.replace(/\[Resume Link\]/gi, `\n${normalized}\n`);
+        if (resumeLink && resumeLink.trim()) {
+          const escapedRaw = resumeLink.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          out = out.replace(new RegExp(escapedRaw, "g"), `\n${normalized}\n`);
+        }
+        out = out.replace(/(^|\s)(drive\.google\.com\/\S+|docs\.google\.com\/\S+)/gi, (_, prefix, path) => {
+          return `${prefix}https://${path}`;
+        });
+      }
+
+      return out
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
     function openDirectMail() {
       const to = document.getElementById("outEmail").value.trim();
       const subject = encodeURIComponent(document.getElementById("outSubject").value.trim());
-      const body = encodeURIComponent(document.getElementById("outBody").value.trim());
+      const rawBody = document.getElementById("outBody").value.trim();
+      const formattedBody = formatMailBody(rawBody, cachedConfig.resumeLink);
+      const body = encodeURIComponent(formattedBody);
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     }
 
     function openReferralMail() {
       const to = document.getElementById("refEmail").value.trim();
       const subject = encodeURIComponent(document.getElementById("refSubject").value.trim());
-      const body = encodeURIComponent(document.getElementById("refBody").value.trim());
+      const rawBody = document.getElementById("refBody").value.trim();
+      const formattedBody = formatMailBody(rawBody, cachedConfig.resumeLink);
+      const body = encodeURIComponent(formattedBody);
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     }
 
