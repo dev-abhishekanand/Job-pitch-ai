@@ -39,7 +39,7 @@
         <button onclick="toggleSettings(true)" class="text-[11px] text-indigo-400 hover:underline">Edit Links</button>
       </div>
       <div class="grid grid-cols-4 gap-1.5">
-        <button id="quickResumeBtn" onclick="copyProfileLink('resume', 'quickResumeBtn')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-1 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5">
+        <button id="quickResumeBtn" onclick="copyProfileLink('resumeLink', 'quickResumeBtn')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-1 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5">
           <span>📄</span>
           <span>Resume</span>
         </button>
@@ -332,6 +332,14 @@
   <script>
     const DEFAULT_SUMMARY = "Frontend Engineer with 3.5+ years of experience (Immediate Joiner, 0 days notice) building production React.js (v18/19) and Next.js (App Router) applications for SaaS and enterprise products serving 10,000+ MAUs with 99.9% uptime. Strong in TypeScript, Core Web Vitals optimization (INP/LCP), TanStack Query & Redux Toolkit, WebSockets, GraphQL/REST APIs, and Storybook design systems.";
 
+    const MODEL_FALLBACK_LIST = [
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-2.0-flash-lite"
+    ];
+
     let base64Image = null;
     let imageMimeType = "image/jpeg";
     let cachedConfig = {};
@@ -612,6 +620,23 @@ Would love to connect if you need strong frontend execution on ${company}.
       document.getElementById("clearImgBtn").classList.add("hidden");
     }
 
+    function isRetriableModelError(status, message = "") {
+      const msg = message.toLowerCase();
+      if ([404, 429, 500, 502, 503, 504].includes(status)) return true;
+      if (
+        msg.includes("no longer available") ||
+        msg.includes("not found") ||
+        msg.includes("not supported") ||
+        msg.includes("quota") ||
+        msg.includes("rate limit") ||
+        msg.includes("overloaded") ||
+        msg.includes("deprecated")
+      ) {
+        return true;
+      }
+      return false;
+    }
+
     async function analyzeContent() {
       const cfg = cachedConfig.apiKey ? cachedConfig : await readDurableConfig();
       const jdText = document.getElementById("jdText").value.trim();
@@ -630,7 +655,7 @@ Would love to connect if you need strong frontend execution on ${company}.
       }
 
       btn.disabled = true;
-      btn.innerHTML = `<span class="animate-pulse">⏳ Generating Direct & Referral Drafts...</span>`;
+      btn.innerHTML = `<span class="animate-pulse">⏳ Analyzing with auto-fallback...</span>`;
 
       const linksBlock = [
         cfg.resumeLink ? `Resume: ${cfg.resumeLink}` : "",
@@ -673,55 +698,73 @@ RULES:
         parts.push({ inline_data: { mime_type: imageMimeType, data: base64Image } });
       }
 
+      let lastError = null;
+      let usedModel = null;
+
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.4 }
-            })
+        for (let i = 0; i < MODEL_FALLBACK_LIST.length; i++) {
+          const model = MODEL_FALLBACK_LIST[i];
+          btn.innerHTML = `<span class="animate-pulse">⏳ Trying ${model}...</span>`;
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.4 }
+              })
+            }
+          );
+
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+            const parsed = JSON.parse(rawText);
+            usedModel = model;
+
+            document.getElementById("metaCompany").textContent = parsed.company || "Company";
+            document.getElementById("metaRole").textContent = `${parsed.role || "Role"} · via ${usedModel}`;
+            document.getElementById("metaRecipient").textContent = parsed.recipient_name || "Hiring Team";
+
+            document.getElementById("outEmail").value = parsed.recipient_email || "";
+            document.getElementById("outSubject").value = parsed.direct_subject || "";
+            document.getElementById("outBody").value = parsed.direct_body || "";
+
+            document.getElementById("refName").value = parsed.referrer_name || "";
+            document.getElementById("refEmail").value = "";
+            document.getElementById("refSubject").value = parsed.referral_subject || `Referral Request: ${parsed.role || "Frontend Role"} – ${cfg.name || "Abhishek Anand"}`;
+            document.getElementById("refBody").value = parsed.referral_body || "";
+
+            const resSec = document.getElementById("resultSection");
+            resSec.classList.remove("hidden");
+            resSec.scrollIntoView({ behavior: "smooth" });
+
+            const newLog = {
+              id: Date.now(),
+              company: parsed.company || "Company",
+              role: parsed.role || "Role",
+              email: parsed.recipient_email || "",
+              directBody: parsed.direct_body || "",
+              referralBody: parsed.referral_body || "",
+              date: new Date().toLocaleDateString()
+            };
+            const updatedLogs = [newLog, ...cachedLogs].slice(0, 40);
+            await writeLogs(updatedLogs);
+            renderHistory(updatedLogs);
+            return;
           }
-        );
 
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || "API request failed");
+          const errMsg = data.error?.message || `HTTP ${res.status}`;
+          lastError = new Error(`${model}: ${errMsg}`);
 
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        const parsed = JSON.parse(rawText);
+          if (!isRetriableModelError(res.status, errMsg)) {
+            throw lastError;
+          }
+        }
 
-        document.getElementById("metaCompany").textContent = parsed.company || "Company";
-        document.getElementById("metaRole").textContent = parsed.role || "Role";
-        document.getElementById("metaRecipient").textContent = parsed.recipient_name || "Hiring Team";
-
-        document.getElementById("outEmail").value = parsed.recipient_email || "";
-        document.getElementById("outSubject").value = parsed.direct_subject || "";
-        document.getElementById("outBody").value = parsed.direct_body || "";
-
-        document.getElementById("refName").value = parsed.referrer_name || "";
-        document.getElementById("refEmail").value = "";
-        document.getElementById("refSubject").value = parsed.referral_subject || `Referral Request: ${parsed.role || "Frontend Role"} – ${cfg.name || "Abhishek Anand"}`;
-        document.getElementById("refBody").value = parsed.referral_body || "";
-
-        const resSec = document.getElementById("resultSection");
-        resSec.classList.remove("hidden");
-        resSec.scrollIntoView({ behavior: "smooth" });
-
-        // Save to local log
-        const newLog = {
-          id: Date.now(),
-          company: parsed.company || "Company",
-          role: parsed.role || "Role",
-          email: parsed.recipient_email || "",
-          directBody: parsed.direct_body || "",
-          referralBody: parsed.referral_body || "",
-          date: new Date().toLocaleDateString()
-        };
-        const updatedLogs = [newLog, ...cachedLogs].slice(0, 40);
-        await writeLogs(updatedLogs);
-        renderHistory(updatedLogs);
+        throw lastError || new Error("All fallback models failed.");
       } catch (err) {
         showError("Error: " + err.message);
       } finally {
