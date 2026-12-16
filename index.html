@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,23 +8,44 @@
   <title>JobPitch AI — Frontend Job Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased pb-20">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased pb-16">
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-sm">JP</div>
-      <div>
-        <h1 class="font-semibold text-base leading-tight tracking-tight">JobPitch AI</h1>
-        <p id="profileBadge" class="text-[11px] text-emerald-400 hidden">● Saved on Device</p>
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-sm">JP</div>
+        <div>
+          <h1 class="font-semibold text-base leading-tight tracking-tight">JobPitch AI</h1>
+          <p id="profileBadge" class="text-[11px] text-emerald-400 hidden">● Saved on Device</p>
+        </div>
+      </div>
+
+      <!-- Desktop Inline Quick Links + Profile Button -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-1.5 mr-2">
+          <button id="deskResumeBtn" onclick="copyProfileLink('resumeLink', 'deskResumeBtn')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
+            <span>📄</span><span>Resume</span>
+          </button>
+          <button id="deskLinkedinBtn" onclick="copyProfileLink('linkedin', 'deskLinkedinBtn')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
+            <span>💼</span><span>LinkedIn</span>
+          </button>
+          <button id="deskGithubBtn" onclick="copyProfileLink('github', 'deskGithubBtn')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
+            <span>💻</span><span>GitHub</span>
+          </button>
+          <button id="deskPortfolioBtn" onclick="copyProfileLink('portfolio', 'deskPortfolioBtn')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
+            <span>🌐</span><span>Website</span>
+          </button>
+        </div>
+
+        <button onclick="toggleSettings(true)" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
+          <span>⚙️</span> Profile & Links
+        </button>
       </div>
     </div>
-    <button onclick="toggleSettings(true)" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
-      <span>⚙️</span> Profile & Links
-    </button>
   </header>
 
-  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-4 sm:space-y-5">
 
     <!-- Missing API Key Banner -->
     <div id="apiWarning" class="hidden bg-amber-950/60 border border-amber-700/70 text-amber-200 text-xs p-3 rounded-xl flex items-center justify-between">
@@ -33,8 +53,8 @@
       <button onclick="toggleSettings(true)" class="underline font-semibold ml-2">Setup</button>
     </div>
 
-    <!-- Quick Personal Links Copy Bar -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2">
+    <!-- Mobile Quick Personal Links Copy Bar -->
+    <section class="md:hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Quick Copy My Links</span>
         <button onclick="toggleSettings(true)" class="text-[11px] text-indigo-400 hover:underline">Edit Links</button>
@@ -60,195 +80,276 @@
     </section>
 
     <!-- Mode Tabs -->
-    <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+    <div class="max-w-md mx-auto lg:mx-0 grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
       <button id="tabAnalyzer" onclick="switchTab('analyzer')" class="py-2 rounded-lg bg-indigo-600 text-white transition">✨ AI Pitch</button>
       <button id="tabTemplates" onclick="switchTab('templates')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">📝 Templates</button>
       <button id="tabHistory" onclick="switchTab('history')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">📌 Log (<span id="logCount">0</span>)</button>
     </div>
 
-    <!-- TAB 1: AI ANALYZER (Direct + Referral) -->
-    <div id="viewAnalyzer" class="space-y-4">
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 shadow-lg">
-        <div>
-          <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-            1. Screenshot (LinkedIn / Telegram / WhatsApp / JD)
-          </label>
-          <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer bg-slate-950/50 hover:border-indigo-500 transition">
-            <div id="uploadPlaceholder" class="text-center px-3">
-              <p class="text-sm text-slate-300 font-medium">📸 Tap to pick screenshot</p>
-              <p class="text-[11px] text-slate-500">PNG, JPG, WEBP</p>
-            </div>
-            <img id="imagePreview" class="hidden h-20 object-contain rounded-lg" alt="Preview" />
-            <input id="imageInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-          </label>
-          <button id="clearImgBtn" onclick="clearImage()" class="hidden text-xs text-rose-400 mt-1 underline">Remove screenshot</button>
-        </div>
+    <!-- TAB 1: AI ANALYZER (Responsive Split Layout on Laptop) -->
+    <div id="viewAnalyzer" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <div class="relative flex py-0.5 items-center">
-          <div class="flex-grow border-t border-slate-800"></div>
-          <span class="flex-shrink mx-3 text-[11px] text-slate-500 uppercase">and / or paste hiring text</span>
-          <div class="flex-grow border-t border-slate-800"></div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider">
-              2. Telegram, WhatsApp, LinkedIn or JD Text
+      <!-- Left Column: Input Card -->
+      <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+              1. Screenshot (LinkedIn / Telegram / WhatsApp / JD)
             </label>
-            <button onclick="clearJdText()" class="text-[11px] text-slate-400 hover:text-slate-200">Clear</button>
+            <label class="flex flex-col items-center justify-center w-full h-24 sm:h-28 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer bg-slate-950/50 hover:border-indigo-500 transition">
+              <div id="uploadPlaceholder" class="text-center px-3">
+                <p class="text-sm text-slate-300 font-medium">📸 Tap or click to pick screenshot</p>
+                <p class="text-[11px] text-slate-500">PNG, JPG, WEBP</p>
+              </div>
+              <img id="imagePreview" class="hidden h-20 sm:h-24 object-contain rounded-lg" alt="Preview" />
+              <input id="imageInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            </label>
+            <button id="clearImgBtn" onclick="clearImage()" class="hidden text-xs text-rose-400 mt-1 underline">Remove screenshot</button>
           </div>
-          <textarea id="jdText" rows="5" placeholder="Paste forwarded Telegram/WhatsApp hiring messages, LinkedIn posts, or full JDs here..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+
+          <div class="relative flex py-0.5 items-center">
+            <div class="flex-grow border-t border-slate-800"></div>
+            <span class="flex-shrink mx-3 text-[11px] text-slate-500 uppercase">and / or paste hiring text</span>
+            <div class="flex-grow border-t border-slate-800"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider">
+                2. Telegram, WhatsApp, LinkedIn or JD Text
+              </label>
+              <button onclick="clearJdText()" class="text-[11px] text-slate-400 hover:text-slate-200">Clear</button>
+            </div>
+            <textarea id="jdText" rows="7" placeholder="Paste forwarded Telegram/WhatsApp hiring messages, LinkedIn posts, or full JDs here..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <button id="analyzeBtn" onclick="analyzeContent()"
+            class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
+            <span>✨ Analyze & Draft Outreach</span>
+          </button>
+        </section>
+
+        <!-- Error Box -->
+        <div id="errorBox" class="hidden bg-rose-950/70 border border-rose-800 text-rose-200 text-xs p-3.5 rounded-xl"></div>
+      </div>
+
+      <!-- Right Column: Output Cards -->
+      <div class="lg:col-span-7">
+        <!-- Empty Placeholder on Desktop Before First Run -->
+        <div id="desktopEmptyState" class="hidden lg:flex flex-col items-center justify-center text-center bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-10 min-h-[380px] space-y-2">
+          <div class="text-3xl">🚀</div>
+          <h2 class="text-base font-semibold text-slate-200">Ready to Draft Your Outreach</h2>
+          <p class="text-xs text-slate-400 max-w-md leading-relaxed">
+            Paste any Telegram, WhatsApp, LinkedIn post, or upload a screenshot on the left. If a phone number or WhatsApp CV request is detected, a ready-to-send WhatsApp pitch will automatically appear alongside your Email and Referral drafts.
+          </p>
         </div>
 
-        <button id="analyzeBtn" onclick="analyzeContent()"
-          class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
-          <span>✨ Analyze & Draft Direct + Referral Emails</span>
-        </button>
-      </section>
+        <div id="resultSection" class="hidden space-y-4">
 
-      <!-- Error Box -->
-      <div id="errorBox" class="hidden bg-rose-950/70 border border-rose-800 text-rose-200 text-xs p-3.5 rounded-xl"></div>
-
-      <!-- Output Container -->
-      <div id="resultSection" class="hidden space-y-4">
-
-        <!-- Direct Application / Recruiter Email -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <!-- Detected Job Header Banner -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow">
             <div>
               <span id="metaCompany" class="text-xs font-semibold text-indigo-400 uppercase"></span>
               <h2 id="metaRole" class="text-base font-bold text-white"></h2>
             </div>
-            <span id="metaRecipient" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full"></span>
+            <div class="flex items-center gap-2">
+              <span id="metaWaBadge" class="hidden text-xs bg-green-950/80 border border-green-700/60 text-green-300 px-2.5 py-1 rounded-full">💬 WhatsApp Detected</span>
+              <span id="metaRecipient" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full"></span>
+            </div>
           </div>
 
-          <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Direct Application / Recruiter Email</p>
+          <!-- WhatsApp Outreach Card (Auto-highlighted when phone / WhatsApp cue found) -->
+          <section id="waResultCard" class="bg-slate-900 border border-green-500/40 rounded-2xl p-4 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <p class="text-xs font-semibold text-green-400 uppercase tracking-wider">💬 WhatsApp Pitch (With Resume Link)</p>
+              <span id="waDetectedHint" class="text-[11px] text-green-300/80">Auto-generated</span>
+            </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Recruiter / Hiring Email</label>
-            <input id="outEmail" type="email" placeholder="No email found — enter manually or use Referral below"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
-          </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Recruiter / HR WhatsApp Number</label>
+              <input id="outWaPhone" type="tel" placeholder="e.g., +91 9876543210 (enter if not in post)"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-green-500" />
+            </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Subject Line</label>
-            <input id="outSubject" type="text"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
-          </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">WhatsApp Message Body</label>
+              <textarea id="outWaBody" rows="6"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-green-500"></textarea>
+            </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Application Email / Pitch</label>
-            <textarea id="outBody" rows="7"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500"></textarea>
-          </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button onclick="openResultWhatsApp()"
+                class="bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                <span>📲</span> Open WhatsApp
+              </button>
+              <button id="copyWaResultBtn" onclick="copyText('outWaBody', 'copyWaResultBtn')"
+                class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                <span>📋</span> Copy WhatsApp
+              </button>
+            </div>
+          </section>
 
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button onclick="openDirectMail()"
-              class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
-              <span>✉️</span> Open Mail App
-            </button>
-            <button id="copyDirectBtn" onclick="copyText('outBody', 'copyDirectBtn')"
-              class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
-              <span>📋</span> Copy Pitch
-            </button>
-          </div>
-        </section>
+          <!-- Side-by-Side Grid on Desktop for Email & Referral -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
 
-        <!-- Referral Request Section -->
-        <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 space-y-3 shadow-lg">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <p class="text-xs font-semibold text-amber-400 uppercase tracking-wider">🤝 Referral Request Draft</p>
-            <span class="text-[11px] text-slate-400">Includes Resume Link</span>
-          </div>
+            <!-- Direct Application / Recruiter Email -->
+            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">✉️ Direct Recruiter Email</p>
+              </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Referrer Name (Employee / Connection)</label>
-            <input id="refName" type="text" placeholder="e.g., Rahul Verma"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500" />
-          </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Recruiter / Hiring Email</label>
+                <input id="outEmail" type="email" placeholder="No email found — enter manually"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Referrer Email</label>
-            <input id="refEmail" type="email" placeholder="Paste referrer's email to send via Mail app"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500" />
-          </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Subject Line</label>
+                <input id="outSubject" type="text"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Referral Email Subject</label>
-            <input id="refSubject" type="text"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500" />
-          </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Application Email / Pitch</label>
+                <textarea id="outBody" rows="7"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500"></textarea>
+              </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Referral Email / Message Body</label>
-            <textarea id="refBody" rows="7"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
-          </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="openDirectMail()"
+                  class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                  <span>✉️</span> Open Mail
+                </button>
+                <button id="copyDirectBtn" onclick="copyText('outBody', 'copyDirectBtn')"
+                  class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                  <span>📋</span> Copy Pitch
+                </button>
+              </div>
+            </section>
 
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button onclick="openReferralMail()"
-              class="bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
-              <span>📨</span> Email Referrer
-            </button>
-            <button id="copyRefBtn" onclick="copyText('refBody', 'copyRefBtn')"
-              class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
-              <span>📋</span> Copy Referral
-            </button>
+            <!-- Referral Request Section -->
+            <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 space-y-3 shadow-lg">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <p class="text-xs font-semibold text-amber-400 uppercase tracking-wider">🤝 Referral Request Draft</p>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Referrer Name (Employee / Connection)</label>
+                <input id="refName" type="text" placeholder="e.g., Rahul Verma"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Referrer Email</label>
+                <input id="refEmail" type="email" placeholder="Paste referrer's email"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Referral Email Subject</label>
+                <input id="refSubject" type="text"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Referral Email / Message Body</label>
+                <textarea id="refBody" rows="7"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="openReferralMail()"
+                  class="bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                  <span>📨</span> Email Referrer
+                </button>
+                <button id="copyRefBtn" onclick="copyText('refBody', 'copyRefBtn')"
+                  class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                  <span>📋</span> Copy Referral
+                </button>
+              </div>
+            </section>
+
           </div>
-        </section>
+        </div>
       </div>
     </div>
 
-    <!-- TAB 2: ROLE-BASED COPY-PASTE TEMPLATES -->
+    <!-- TAB 2: ROLE-BASED COPY-PASTE & WHATSAPP TEMPLATES -->
     <div id="viewTemplates" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <p class="text-xs text-slate-400">Replace bracketed fields like <span class="text-indigo-300">[Name]</span> and <span class="text-indigo-300">[Company]</span> before sending on LinkedIn/Email. Your Name & Links auto-fill from Profile.</p>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="tplTargetName" type="text" placeholder="Target Name (e.g. Priya)" oninput="renderTemplates()"
-            class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100" />
-          <input id="tplTargetCompany" type="text" placeholder="Company (e.g. Razorpay)" oninput="renderTemplates()"
-            class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100" />
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-slate-400">Fill target details below—all templates update automatically.</p>
+          <button onclick="clearTemplateInputs()" class="text-[11px] text-slate-400 hover:text-slate-200 underline">Reset</button>
         </div>
-        <input id="tplTargetRole" type="text" placeholder="Role (e.g. Senior Frontend Engineer - React)" oninput="renderTemplates()"
-          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="tplTargetName" type="text" placeholder="Target Name (e.g. Priya)" oninput="renderTemplates()"
+            class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500" />
+          <input id="tplTargetCompany" type="text" placeholder="Company (e.g. Razorpay)" oninput="renderTemplates()"
+            class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500" />
+          <input id="tplTargetPhone" type="tel" placeholder="WhatsApp No. (e.g. 9876543210)" oninput="renderTemplates()"
+            class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-green-500" />
+          <input id="tplTargetRole" type="text" placeholder="Role (e.g. React Engineer)" oninput="renderTemplates()"
+            class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500" />
+        </div>
       </div>
 
-      <!-- Template 1: Hiring Manager -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-indigo-400">1. Hiring Manager / Eng Manager</h3>
-          <button id="copyTplHM" onclick="copyText('tplTextHM', 'copyTplHM')" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
-        </div>
-        <textarea id="tplTextHM" rows="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
-      </section>
+      <!-- 2-Column Grid on Laptop for Templates -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Template 0: Direct WhatsApp Outreach -->
+        <section class="bg-slate-900 border border-green-500/40 rounded-2xl p-4 space-y-2.5 shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-green-400">💬 WhatsApp Recruiter / HR Pitch</h3>
+              <p id="waNumberBadge" class="text-[11px] text-slate-400">Add phone number & company above to send directly</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="copyTplWA" onclick="copyText('tplTextWhatsApp', 'copyTplWA')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-lg font-semibold">Copy</button>
+              <button onclick="openWhatsAppChat()" class="text-xs bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1">
+                <span>📲</span> WhatsApp
+              </button>
+            </div>
+          </div>
+          <textarea id="tplTextWhatsApp" rows="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-green-500"></textarea>
+        </section>
 
-      <!-- Template 2: Frontend / Software Engineer (Referral) -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-amber-400">2. Frontend / Software Engineer (Referral)</h3>
-          <button id="copyTplEng" onclick="copyText('tplTextEng', 'copyTplEng')" class="text-xs bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
-        </div>
-        <textarea id="tplTextEng" rows="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
-      </section>
+        <!-- Template 1: Hiring Manager -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-indigo-400">1. Hiring Manager / Eng Manager</h3>
+            <button id="copyTplHM" onclick="copyText('tplTextHM', 'copyTplHM')" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
+          </div>
+          <textarea id="tplTextHM" rows="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+        </section>
 
-      <!-- Template 3: Startup Founder / CEO / CTO -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-emerald-400">3. Startup Founder / CEO / CTO</h3>
-          <button id="copyTplFounder" onclick="copyText('tplTextFounder', 'copyTplFounder')" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
-        </div>
-        <textarea id="tplTextFounder" rows="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
-      </section>
+        <!-- Template 2: Frontend / Software Engineer (Referral) -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-400">2. Frontend / Software Engineer (Referral)</h3>
+            <button id="copyTplEng" onclick="copyText('tplTextEng', 'copyTplEng')" class="text-xs bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
+          </div>
+          <textarea id="tplTextEng" rows="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+        </section>
 
-      <!-- Template 4: Quick Follow-Up Bump -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-sky-400">4. Polite 3-Day Follow-Up</h3>
-          <button id="copyTplFollow" onclick="copyText('tplTextFollow', 'copyTplFollow')" class="text-xs bg-sky-600 hover:bg-sky-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
-        </div>
-        <textarea id="tplTextFollow" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
-      </section>
+        <!-- Template 3: Startup Founder / CEO / CTO -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-emerald-400">3. Startup Founder / CEO / CTO</h3>
+            <button id="copyTplFounder" onclick="copyText('tplTextFounder', 'copyTplFounder')" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
+          </div>
+          <textarea id="tplTextFounder" rows="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+        </section>
+
+        <!-- Template 4: Quick Follow-Up Bump -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-sky-400">4. Polite 3-Day Follow-Up</h3>
+            <button id="copyTplFollow" onclick="copyText('tplTextFollow', 'copyTplFollow')" class="text-xs bg-sky-600 hover:bg-sky-500 text-white px-3 py-1 rounded-lg font-semibold">Copy</button>
+          </div>
+          <textarea id="tplTextFollow" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+        </section>
+      </div>
     </div>
 
     <!-- TAB 3: LOCAL OUTREACH LOG -->
@@ -257,14 +358,14 @@
         <p class="text-xs text-slate-400">Saved locally on this device</p>
         <button onclick="clearHistory()" class="text-xs text-rose-400 underline">Clear Log</button>
       </div>
-      <div id="historyList" class="space-y-2.5"></div>
+      <div id="historyList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
 
   </main>
 
   <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <h3 class="font-bold text-base">Profile, Links & Persistent Storage</h3>
         <button onclick="toggleSettings(false)" class="text-slate-400 hover:text-white text-lg">✕</button>
@@ -282,7 +383,7 @@
           class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100" />
       </div>
 
-      <div class="grid grid-cols-1 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Resume Link (Google Drive)</label>
           <input id="cfgResumeLink" type="url" placeholder="https://drive.google.com/file/d/..."
@@ -315,9 +416,9 @@
         Save Permanently on Device
       </button>
 
-      <!-- Phone <-> Tablet Sync Code -->
+      <!-- Phone <-> Tablet / Laptop Sync Code -->
       <div class="border-t border-slate-800 pt-3 space-y-2">
-        <p class="text-xs font-semibold text-slate-300">Sync Between Phone & Tablet (1-Tap Code)</p>
+        <p class="text-xs font-semibold text-slate-300">Sync Between Phone, Tablet & Laptop (1-Tap Code)</p>
         <div class="grid grid-cols-2 gap-2">
           <button id="exportCodeBtn" onclick="exportSyncCode()" class="bg-slate-800 hover:bg-slate-700 text-xs py-2 px-2.5 rounded-lg border border-slate-700">
             📤 Copy Sync Code
@@ -515,15 +616,61 @@
       setTimeout(() => (btn.innerHTML = orig), 1500);
     }
 
+    function clearTemplateInputs() {
+      document.getElementById("tplTargetName").value = "";
+      document.getElementById("tplTargetCompany").value = "";
+      document.getElementById("tplTargetPhone").value = "";
+      document.getElementById("tplTargetRole").value = "";
+      renderTemplates();
+    }
+
+    function normalizeWhatsAppNumber(raw) {
+      let digits = (raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0") && digits.length === 11) {
+        digits = "91" + digits.slice(1);
+      } else if (digits.length === 10) {
+        digits = "91" + digits;
+      }
+      return digits;
+    }
+
     function renderTemplates() {
       const cfg = cachedConfig;
-      const name = (document.getElementById("tplTargetName")?.value || "").trim() || "[Name]";
+      const rawName = (document.getElementById("tplTargetName")?.value || "").trim();
+      const name = rawName || "[Name]";
       const company = (document.getElementById("tplTargetCompany")?.value || "").trim() || "[Company]";
       const role = (document.getElementById("tplTargetRole")?.value || "").trim() || "Frontend / React Engineer";
+      const rawPhone = (document.getElementById("tplTargetPhone")?.value || "").trim();
+      const waPhone = normalizeWhatsAppNumber(rawPhone);
+
       const myName = cfg.name || "Abhishek Anand";
       const resume = normalizeUrl(cfg.resumeLink) || "[Resume Link]";
       const github = normalizeUrl(cfg.github) || "[GitHub Link]";
       const portfolio = normalizeUrl(cfg.portfolio) || "[Portfolio Link]";
+
+      const badge = document.getElementById("waNumberBadge");
+      if (badge) {
+        badge.textContent = waPhone
+          ? `Ready to send to +${waPhone} (${company})`
+          : "Add phone number & company above to send directly";
+        badge.className = waPhone ? "text-[11px] text-green-400" : "text-[11px] text-slate-400";
+      }
+
+      const greeting = rawName ? `Hi ${rawName},` : "Hi,";
+
+      document.getElementById("tplTextWhatsApp").value =
+`${greeting} hope you're doing well! I came across the *${role}* opening at *${company}* and am sharing my resume as requested.
+
+I'm a Frontend Engineer with *3.5+ years of experience* in React.js, Next.js, and TypeScript (*Immediate Joiner — 0 days notice*), having built scalable SaaS apps (10,000+ MAUs) and improved page load speed by up to 45%.
+
+Resume:
+${resume}
+
+Portfolio: ${portfolio}
+
+Would love to connect if my profile fits ${company}'s requirement!
+– ${myName}`;
 
       document.getElementById("tplTextHM").value =
 `Hi ${name}, I saw ${company} is hiring for ${role} and wanted to reach out directly. I’m a Frontend Engineer with 3.5+ years of experience in React.js, Next.js, and TypeScript (Immediate Joiner, 0 days notice), having scaled production apps to 10,000+ MAUs and cut page load latency by up to 45%.
@@ -566,6 +713,32 @@ Would love to connect if you need strong frontend execution on ${company}.
 ${resume}
 
 Thanks, ${myName}`;
+    }
+
+    function openWhatsAppWithValues(rawPhone, rawMsg, focusElementId) {
+      const waPhone = normalizeWhatsAppNumber(rawPhone);
+      const formattedMsg = formatMailBody(rawMsg, cachedConfig.resumeLink);
+      const encodedMsg = encodeURIComponent(formattedMsg);
+
+      if (!waPhone) {
+        alert("Please enter a WhatsApp phone number first (e.g., 9876543210 or +919876543210).");
+        if (focusElementId) document.getElementById(focusElementId).focus();
+        return;
+      }
+
+      window.open(`https://wa.me/${waPhone}?text=${encodedMsg}`, "_blank");
+    }
+
+    function openWhatsAppChat() {
+      const rawPhone = document.getElementById("tplTargetPhone").value.trim();
+      const rawMsg = document.getElementById("tplTextWhatsApp").value.trim();
+      openWhatsAppWithValues(rawPhone, rawMsg, "tplTargetPhone");
+    }
+
+    function openResultWhatsApp() {
+      const rawPhone = document.getElementById("outWaPhone").value.trim();
+      const rawMsg = document.getElementById("outWaBody").value.trim();
+      openWhatsAppWithValues(rawPhone, rawMsg, "outWaPhone");
     }
 
     async function exportSyncCode() {
@@ -684,9 +857,10 @@ Thanks, ${myName}`;
 
       const systemPrompt = `You are an expert career outreach assistant. Analyze the provided job description, forwarded Telegram/WhatsApp hiring message, LinkedIn post, or screenshot (ignore chat timestamps, emojis, or forwarded headers unless relevant).
 
-Extract hiring details and draft TWO messages tailored to the candidate's profile:
-1. DIRECT APPLICATION / RECRUITER EMAIL: Concise (under 135 words), confident, specific to the role/company, including the candidate's resume link.
-2. REFERRAL REQUEST EMAIL/MESSAGE: Polite, low-friction ask to an employee/connection/referrer (under 115 words), asking for an employee referral or point of contact, clearly including the candidate's resume link.
+Extract hiring details and draft THREE tailored outreach messages using the candidate's profile:
+1. WHATSAPP MESSAGE ("whatsapp_pitch"): Crisp, friendly, mobile-readable WhatsApp outreach (under 95 words) tailored to the role/company—especially acknowledging if the post asks to share CV/resume on WhatsApp—with the candidate's resume link on its own clean line.
+2. DIRECT APPLICATION / RECRUITER EMAIL ("direct_body"): Concise (under 135 words), confident, specific to the role/company, with the candidate's resume link on its own clean line.
+3. REFERRAL REQUEST EMAIL/MESSAGE ("referral_body"): Polite, low-friction ask to an employee/connection/referrer (under 115 words), asking for an employee referral or point of contact, with the candidate's resume link on its own clean line.
 
 CANDIDATE PROFILE:
 - Name: ${cfg.name || "Abhishek Anand"}
@@ -695,14 +869,19 @@ CANDIDATE PROFILE:
 
 RULES:
 1. If an email is explicitly listed in the text/image, put it in "recipient_email"; otherwise "".
-2. If a specific poster/referrer name is mentioned, put it in "referrer_name"; otherwise "".
-3. Always put the full https:// resume link (${normalizedResume || "[Resume Link]"}) on its own clean line (never wrapped in parentheses or brackets) inside both "direct_body" and "referral_body".
-4. Respond ONLY with valid JSON matching this exact schema:
+2. If any phone/mobile/WhatsApp number is listed in the text/image, extract it cleanly into "phone_number"; otherwise "".
+3. Set "wants_whatsapp" to true if a phone number is present OR the text mentions WhatsApp / DM / sharing CV on WhatsApp; otherwise false.
+4. If a specific poster/referrer name is mentioned, put it in "referrer_name"; otherwise "".
+5. Always put the full https:// resume link (${normalizedResume || "[Resume Link]"}) on its own clean line (never wrapped in parentheses or brackets) inside "whatsapp_pitch", "direct_body", and "referral_body".
+6. Respond ONLY with valid JSON matching this exact schema:
 {
   "company": "Company Name or Unknown",
   "role": "Job Title or Opportunity",
   "recipient_name": "Poster/Recruiter Name or Hiring Team",
   "recipient_email": "extracted@email.com or empty string",
+  "phone_number": "extracted phone number or empty string",
+  "wants_whatsapp": true,
+  "whatsapp_pitch": "Ready-to-send WhatsApp message including resume link",
   "direct_subject": "Crisp subject line for direct application",
   "direct_body": "Direct outreach email body including resume link",
   "referrer_name": "Extracted contact name or empty string",
@@ -742,12 +921,23 @@ RULES:
             const parsed = JSON.parse(rawText);
             usedModel = model;
 
+            const cleanWaBody = formatMailBody(parsed.whatsapp_pitch || "", cfg.resumeLink);
             const cleanDirectBody = formatMailBody(parsed.direct_body || "", cfg.resumeLink);
             const cleanReferralBody = formatMailBody(parsed.referral_body || "", cfg.resumeLink);
+            const hasWaSignal = Boolean((parsed.phone_number || "").trim() || parsed.wants_whatsapp);
 
             document.getElementById("metaCompany").textContent = parsed.company || "Company";
             document.getElementById("metaRole").textContent = `${parsed.role || "Role"} · via ${usedModel}`;
             document.getElementById("metaRecipient").textContent = parsed.recipient_name || "Hiring Team";
+
+            const metaWaBadge = document.getElementById("metaWaBadge");
+            metaWaBadge.classList.toggle("hidden", !hasWaSignal);
+
+            document.getElementById("outWaPhone").value = parsed.phone_number || "";
+            document.getElementById("outWaBody").value = cleanWaBody;
+            document.getElementById("waDetectedHint").textContent = parsed.phone_number
+              ? `Extracted: ${parsed.phone_number}`
+              : (hasWaSignal ? "WhatsApp requested in post" : "Optional — enter number to send");
 
             document.getElementById("outEmail").value = parsed.recipient_email || "";
             document.getElementById("outSubject").value = parsed.direct_subject || "";
@@ -758,15 +948,37 @@ RULES:
             document.getElementById("refSubject").value = parsed.referral_subject || `Referral Request: ${parsed.role || "Frontend Role"} – ${cfg.name || "Abhishek Anand"}`;
             document.getElementById("refBody").value = cleanReferralBody;
 
+            // Sync into Templates tab as well
+            if (parsed.recipient_name && parsed.recipient_name !== "Hiring Team") {
+              document.getElementById("tplTargetName").value = parsed.recipient_name;
+            }
+            if (parsed.company && parsed.company !== "Unknown") {
+              document.getElementById("tplTargetCompany").value = parsed.company;
+            }
+            if (parsed.role) {
+              document.getElementById("tplTargetRole").value = parsed.role;
+            }
+            if (parsed.phone_number) {
+              document.getElementById("tplTargetPhone").value = parsed.phone_number;
+            }
+            renderTemplates();
+
+            const emptyState = document.getElementById("desktopEmptyState");
+            if (emptyState) emptyState.classList.add("lg:hidden");
+
             const resSec = document.getElementById("resultSection");
             resSec.classList.remove("hidden");
-            resSec.scrollIntoView({ behavior: "smooth" });
+            if (window.innerWidth < 1024) {
+              resSec.scrollIntoView({ behavior: "smooth" });
+            }
 
             const newLog = {
               id: Date.now(),
               company: parsed.company || "Company",
               role: parsed.role || "Role",
               email: parsed.recipient_email || "",
+              phone: parsed.phone_number || "",
+              waBody: cleanWaBody,
               directBody: cleanDirectBody,
               referralBody: cleanReferralBody,
               date: new Date().toLocaleDateString()
@@ -790,7 +1002,7 @@ RULES:
         showError("Error: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>✨ Analyze & Draft Direct + Referral Emails</span>`;
+        btn.innerHTML = `<span>✨ Analyze & Draft Outreach</span>`;
       }
     }
 
@@ -798,21 +1010,24 @@ RULES:
       document.getElementById("logCount").textContent = logs.length;
       const container = document.getElementById("historyList");
       if (!logs.length) {
-        container.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">No outreach drafts logged yet. Analyze a post or screenshot to log it here.</div>`;
+        container.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No outreach drafts logged yet. Analyze a post or screenshot to log it here.</div>`;
         return;
       }
       container.innerHTML = logs.map((item) => `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="text-[11px] font-semibold text-indigo-400 uppercase">${escapeHtml(item.company)}</p>
-              <h4 class="text-sm font-bold text-white">${escapeHtml(item.role)}</h4>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-semibold text-indigo-400 uppercase">${escapeHtml(item.company)}</p>
+                <h4 class="text-sm font-bold text-white">${escapeHtml(item.role)}</h4>
+              </div>
+              <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(item.date)}</span>
             </div>
-            <span class="text-[11px] text-slate-500">${escapeHtml(item.date)}</span>
+            ${item.email ? `<p class="text-xs text-slate-300 truncate">✉️ ${escapeHtml(item.email)}</p>` : ""}
+            ${item.phone ? `<p class="text-xs text-green-400">💬 ${escapeHtml(item.phone)}</p>` : ""}
           </div>
-          ${item.email ? `<p class="text-xs text-slate-300">✉️ ${escapeHtml(item.email)}</p>` : ""}
-          <div class="flex gap-2 pt-1">
-            <button onclick="loadLogIntoEditor(${item.id})" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-700">Open Drafts</button>
+          <div class="flex gap-2 pt-2">
+            <button onclick="loadLogIntoEditor(${item.id})" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 w-full">Open Drafts</button>
           </div>
         </div>
       `).join("");
@@ -823,9 +1038,19 @@ RULES:
       if (!item) return;
       document.getElementById("metaCompany").textContent = item.company;
       document.getElementById("metaRole").textContent = item.role;
+      document.getElementById("outWaPhone").value = item.phone || "";
+      document.getElementById("outWaBody").value = item.waBody || item.directBody || "";
       document.getElementById("outEmail").value = item.email || "";
       document.getElementById("outBody").value = item.directBody || "";
       document.getElementById("refBody").value = item.referralBody || "";
+      document.getElementById("metaWaBadge").classList.toggle("hidden", !item.phone);
+      if (item.phone) document.getElementById("tplTargetPhone").value = item.phone;
+      if (item.company) document.getElementById("tplTargetCompany").value = item.company;
+      if (item.role) document.getElementById("tplTargetRole").value = item.role;
+      renderTemplates();
+
+      const emptyState = document.getElementById("desktopEmptyState");
+      if (emptyState) emptyState.classList.add("lg:hidden");
       document.getElementById("resultSection").classList.remove("hidden");
       switchTab("analyzer");
     }
@@ -837,7 +1062,7 @@ RULES:
 
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
       }[m]));
     }
 
