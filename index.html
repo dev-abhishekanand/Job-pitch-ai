@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>JobPitch AI — Frontend Job Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -16,28 +17,28 @@
         <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-sm">JP</div>
         <div>
           <h1 class="font-semibold text-base leading-tight tracking-tight">JobPitch AI</h1>
-          <p id="profileBadge" class="text-[11px] text-emerald-400 hidden">Saved on Device</p>
+          <p id="profileBadge" class="text-[11px] text-emerald-400 hidden">● Saved on Device</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <div class="hidden md:flex items-center gap-1.5 mr-2">
           <button type="button" id="deskResumeBtn" data-link-key="resumeLink" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
-            <span>Resume</span>
+            <span>📄</span><span>Resume</span>
           </button>
           <button type="button" id="deskLinkedinBtn" data-link-key="linkedin" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
-            <span>LinkedIn</span>
+            <span>💼</span><span>LinkedIn</span>
           </button>
           <button type="button" id="deskGithubBtn" data-link-key="github" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
-            <span>GitHub</span>
+            <span>💻</span><span>GitHub</span>
           </button>
           <button type="button" id="deskPortfolioBtn" data-link-key="portfolio" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200 flex items-center gap-1">
-            <span>Website</span>
+            <span>🌐</span><span>Website</span>
           </button>
         </div>
 
         <button type="button" id="openSettingsBtn" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
-          <span>Profile &amp; Links</span>
+          <span>⚙️</span><span>Profile & Links</span>
         </button>
       </div>
     </div>
@@ -59,25 +60,25 @@
       </div>
       <div class="grid grid-cols-4 gap-1.5">
         <button type="button" id="quickResumeBtn" data-link-key="resumeLink" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-1 text-xs font-medium text-slate-200">
-          Resume
+          📄 Resume
         </button>
         <button type="button" id="quickLinkedinBtn" data-link-key="linkedin" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-1 text-xs font-medium text-slate-200">
-          LinkedIn
+          💼 LinkedIn
         </button>
         <button type="button" id="quickGithubBtn" data-link-key="github" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-1 text-xs font-medium text-slate-200">
-          GitHub
+          💻 GitHub
         </button>
         <button type="button" id="quickPortfolioBtn" data-link-key="portfolio" class="quick-link-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-1 text-xs font-medium text-slate-200">
-          Website
+          🌐 Website
         </button>
       </div>
     </section>
 
     <!-- Mode Tabs -->
     <div class="max-w-md mx-auto lg:mx-0 grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
-      <button type="button" id="tabAnalyzer" class="py-2 rounded-lg bg-indigo-600 text-white transition">AI Pitch</button>
-      <button type="button" id="tabTemplates" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Templates</button>
-      <button type="button" id="tabHistory" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Log (<span id="logCount">0</span>)</button>
+      <button type="button" id="tabAnalyzer" class="py-2 rounded-lg bg-indigo-600 text-white transition">✨ AI Pitch</button>
+      <button type="button" id="tabTemplates" class="py-2 rounded-lg text-slate-400 hover:text-white transition">📝 Templates</button>
+      <button type="button" id="tabHistory" class="py-2 rounded-lg text-slate-400 hover:text-white transition">📌 Log (<span id="logCount">0</span>)</button>
     </div>
 
     <!-- TAB 1: AI ANALYZER -->
@@ -92,7 +93,7 @@
             </label>
             <label class="flex flex-col items-center justify-center w-full h-24 sm:h-28 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer bg-slate-950/50 hover:border-indigo-500 transition">
               <div id="uploadPlaceholder" class="text-center px-3">
-                <p class="text-sm text-slate-300 font-medium">Tap or click to pick screenshot</p>
+                <p class="text-sm text-slate-300 font-medium">📸 Tap or click to pick screenshot</p>
                 <p class="text-[11px] text-slate-500">PNG, JPG, WEBP</p>
               </div>
               <img id="imagePreview" class="hidden h-20 sm:h-24 object-contain rounded-lg" alt="Preview" />
@@ -120,7 +121,7 @@
 
           <button type="button" id="analyzeBtn"
             class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
-            <span>Analyze &amp; Draft Outreach</span>
+            <span>✨ Analyze & Draft Outreach</span>
           </button>
         </section>
 
@@ -131,6 +132,7 @@
       <!-- Right Column: Output Cards -->
       <div class="lg:col-span-7">
         <div id="desktopEmptyState" class="hidden lg:flex flex-col items-center justify-center text-center bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-10 min-h-[380px] space-y-2">
+          <div class="text-3xl">🚀</div>
           <h2 class="text-base font-semibold text-slate-200">Ready to Draft Your Outreach</h2>
           <p class="text-xs text-slate-400 max-w-md leading-relaxed">
             Paste any Telegram, WhatsApp, LinkedIn post, or upload a screenshot on the left. If a phone number or WhatsApp CV request is detected, a ready-to-send WhatsApp pitch appears alongside your Email and Referral drafts.
@@ -144,7 +146,7 @@
               <h2 id="metaRole" class="text-base font-bold text-white"></h2>
             </div>
             <div class="flex items-center gap-2">
-              <span id="metaWaBadge" class="hidden text-xs bg-green-950/80 border border-green-700/60 text-green-300 px-2.5 py-1 rounded-full">WhatsApp Detected</span>
+              <span id="metaWaBadge" class="hidden text-xs bg-green-950/80 border border-green-700/60 text-green-300 px-2.5 py-1 rounded-full">💬 WhatsApp Detected</span>
               <span id="metaRecipient" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full"></span>
             </div>
           </div>
@@ -152,7 +154,7 @@
           <!-- WhatsApp Outreach Card -->
           <section id="waResultCard" class="bg-slate-900 border border-green-500/40 rounded-2xl p-4 space-y-3 shadow-lg">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <p class="text-xs font-semibold text-green-400 uppercase tracking-wider">WhatsApp Pitch (With Resume Link)</p>
+              <p class="text-xs font-semibold text-green-400 uppercase tracking-wider">💬 WhatsApp Pitch (With Resume Link)</p>
               <span id="waDetectedHint" class="text-[11px] text-green-300/80">Auto-generated</span>
             </div>
 
@@ -171,11 +173,11 @@
             <div class="grid grid-cols-2 gap-2.5 pt-1">
               <button type="button" id="openResultWaBtn"
                 class="bg-green-600 hover:bg-green-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm">
-                Open WhatsApp
+                📲 Open WhatsApp
               </button>
               <button type="button" id="copyWaResultBtn" data-copy-target="outWaBody"
                 class="copy-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm">
-                Copy WhatsApp
+                📋 Copy WhatsApp
               </button>
             </div>
           </section>
@@ -184,7 +186,7 @@
             <!-- Direct Application / Recruiter Email -->
             <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
               <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Direct Recruiter Email</p>
+                <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">✉️ Direct Recruiter Email</p>
               </div>
 
               <div>
@@ -205,14 +207,18 @@
                   class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500"></textarea>
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <button type="button" id="openDirectGmailBtn"
+                  class="bg-red-600 hover:bg-red-500 text-white font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm">
+                  Gmail
+                </button>
                 <button type="button" id="openDirectMailBtn"
-                  class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm">
-                  Open Mail
+                  class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm">
+                  Mail App
                 </button>
                 <button type="button" id="copyDirectBtn" data-copy-target="outBody"
-                  class="copy-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm">
-                  Copy Pitch
+                  class="copy-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm">
+                  Copy
                 </button>
               </div>
             </section>
@@ -220,7 +226,7 @@
             <!-- Referral Request Section -->
             <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 space-y-3 shadow-lg">
               <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <p class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Referral Request Draft</p>
+                <p class="text-xs font-semibold text-amber-400 uppercase tracking-wider">🤝 Referral Request Draft</p>
               </div>
 
               <div>
@@ -247,14 +253,18 @@
                   class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <button type="button" id="openReferralGmailBtn"
+                  class="bg-red-600 hover:bg-red-500 text-white font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm">
+                  Gmail
+                </button>
                 <button type="button" id="openReferralMailBtn"
-                  class="bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2.5 px-3 rounded-xl text-sm">
-                  Email Referrer
+                  class="bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm">
+                  Mail App
                 </button>
                 <button type="button" id="copyRefBtn" data-copy-target="refBody"
-                  class="copy-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-sm">
-                  Copy Referral
+                  class="copy-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm">
+                  Copy
                 </button>
               </div>
             </section>
@@ -286,7 +296,7 @@
         <section class="bg-slate-900 border border-green-500/40 rounded-2xl p-4 space-y-2.5 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-green-400">WhatsApp Recruiter / HR Pitch</h3>
+              <h3 class="text-sm font-bold text-green-400">💬 WhatsApp Recruiter / HR Pitch</h3>
               <p id="waNumberBadge" class="text-[11px] text-slate-400">Add phone number and company above to send directly</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -346,8 +356,8 @@
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h3 class="font-bold text-base">Profile, Links &amp; Persistent Storage</h3>
-        <button type="button" id="closeSettingsBtn" class="text-slate-400 hover:text-white text-lg px-2">X</button>
+        <h3 class="font-bold text-base">Profile, Links & Persistent Storage</h3>
+        <button type="button" id="closeSettingsBtn" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
       </div>
 
       <div>
@@ -386,7 +396,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-300 mb-1">Experience &amp; Skills Summary (for AI Pitch)</label>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Experience & Skills Summary (for AI Pitch)</label>
         <textarea id="cfgResumeSummary" rows="4" placeholder="Frontend Engineer with 3.5+ years experience (Immediate Joiner) in React.js, Next.js, TypeScript..."
           class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-100"></textarea>
       </div>
@@ -396,13 +406,13 @@
       </button>
 
       <div class="border-t border-slate-800 pt-3 space-y-2">
-        <p class="text-xs font-semibold text-slate-300">Sync Between Phone, Tablet &amp; Laptop (1-Tap Code)</p>
+        <p class="text-xs font-semibold text-slate-300">Sync Between Phone, Tablet & Laptop (1-Tap Code)</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="exportCodeBtn" class="bg-slate-800 hover:bg-slate-700 text-xs py-2 px-2.5 rounded-lg border border-slate-700">
-            Copy Sync Code
+            📤 Copy Sync Code
           </button>
           <button type="button" id="importCodeBtn" class="bg-slate-800 hover:bg-slate-700 text-xs py-2 px-2.5 rounded-lg border border-slate-700">
-            Paste Sync Code
+            📥 Paste Sync Code
           </button>
         </div>
       </div>
@@ -566,7 +576,7 @@
       };
       await writeDurableConfig(cfg);
       applyConfigToUI(cfg);
-      btn.textContent = "Saved Permanently";
+      btn.textContent = "✅ Saved Permanently!";
       setTimeout(() => {
         btn.textContent = "Save Permanently on Device";
         toggleSettings(false);
@@ -605,7 +615,7 @@
       }
       const orig = btn.innerHTML;
       await copyToClipboardSafe(url);
-      btn.innerHTML = `<span class="text-emerald-400 font-bold">Copied</span>`;
+      btn.innerHTML = `<span class="text-emerald-400 font-bold">✓ Copied</span>`;
       setTimeout(() => { btn.innerHTML = orig; }, 1400);
     }
 
@@ -719,7 +729,7 @@ Thanks, ${myName}`;
         return;
       }
 
-      window.open(`https://wa.me/${waPhone}?text=${encodedMsg}`, "_blank");
+      window.open(`https://wa.me/${waPhone}?text=${encodedMsg}`, "_blank", "noopener,noreferrer");
     }
 
     async function exportSyncCode() {
@@ -728,8 +738,8 @@ Thanks, ${myName}`;
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       await copyToClipboardSafe(code);
       const btn = document.getElementById("exportCodeBtn");
-      btn.textContent = "Sync Code Copied";
-      setTimeout(() => { btn.textContent = "Copy Sync Code"; }, 1800);
+      btn.textContent = "✅ Sync Code Copied!";
+      setTimeout(() => { btn.textContent = "📤 Copy Sync Code"; }, 1800);
     }
 
     async function importSyncCode() {
@@ -819,7 +829,7 @@ Thanks, ${myName}`;
       }
 
       btn.disabled = true;
-      btn.innerHTML = `<span>Analyzing with auto-fallback...</span>`;
+      btn.innerHTML = `<span>⏳ Analyzing with auto-fallback...</span>`;
 
       const normalizedResume = normalizeUrl(cfg.resumeLink);
       const linksBlock = [
@@ -873,7 +883,7 @@ RULES:
 
       try {
         for (const model of MODEL_FALLBACK_LIST) {
-          btn.innerHTML = `<span>Trying ${model}...</span>`;
+          btn.innerHTML = `<span>⏳ Trying ${model}...</span>`;
           const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
             {
@@ -964,7 +974,7 @@ RULES:
         showError("Error: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>Analyze &amp; Draft Outreach</span>`;
+        btn.innerHTML = `<span>✨ Analyze & Draft Outreach</span>`;
       }
     }
 
@@ -985,8 +995,8 @@ RULES:
               </div>
               <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(item.date)}</span>
             </div>
-            ${item.email ? `<p class="text-xs text-slate-300 truncate">${escapeHtml(item.email)}</p>` : ""}
-            ${item.phone ? `<p class="text-xs text-green-400">${escapeHtml(item.phone)}</p>` : ""}
+            ${item.email ? `<p class="text-xs text-slate-300 truncate">✉️ ${escapeHtml(item.email)}</p>` : ""}
+            ${item.phone ? `<p class="text-xs text-green-400">💬 ${escapeHtml(item.phone)}</p>` : ""}
           </div>
           <div class="flex gap-2 pt-2">
             <button type="button" data-log-id="${item.id}" class="open-log-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 w-full">Open Drafts</button>
@@ -1027,7 +1037,7 @@ RULES:
 
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
       }[m]));
     }
 
@@ -1065,18 +1075,21 @@ RULES:
         .trim();
     }
 
-    function openDirectMail() {
-      const to = document.getElementById("outEmail").value.trim();
-      const subject = encodeURIComponent(document.getElementById("outSubject").value.trim());
-      const formattedBody = formatMailBody(document.getElementById("outBody").value.trim(), cachedConfig.resumeLink);
-      window.location.href = `mailto:${to}?subject=${subject}&body=${encodeURIComponent(formattedBody)}`;
+    function openGmailWeb(to, subject, rawBody) {
+      const formattedBody = formatMailBody(rawBody, cachedConfig.resumeLink);
+      const encTo = encodeURIComponent((to || "").trim());
+      const encSub = encodeURIComponent((subject || "").trim());
+      const encBody = encodeURIComponent(formattedBody);
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encTo}&su=${encSub}&body=${encBody}`;
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
     }
 
-    function openReferralMail() {
-      const to = document.getElementById("refEmail").value.trim();
-      const subject = encodeURIComponent(document.getElementById("refSubject").value.trim());
-      const formattedBody = formatMailBody(document.getElementById("refBody").value.trim(), cachedConfig.resumeLink);
-      window.location.href = `mailto:${to}?subject=${subject}&body=${encodeURIComponent(formattedBody)}`;
+    function openMailto(to, subject, rawBody) {
+      const formattedBody = formatMailBody(rawBody, cachedConfig.resumeLink);
+      const encTo = encodeURIComponent((to || "").trim());
+      const encSub = encodeURIComponent((subject || "").trim());
+      const encBody = encodeURIComponent(formattedBody);
+      window.location.href = `mailto:${encTo}?subject=${encSub}&body=${encBody}`;
     }
 
     function bindAllControls() {
@@ -1105,8 +1118,20 @@ RULES:
       document.getElementById("openTplWaBtn")?.addEventListener("click", () => {
         openWhatsAppWithValues(document.getElementById("tplTargetPhone").value.trim(), document.getElementById("tplTextWhatsApp").value.trim(), "tplTargetPhone");
       });
-      document.getElementById("openDirectMailBtn")?.addEventListener("click", openDirectMail);
-      document.getElementById("openReferralMailBtn")?.addEventListener("click", openReferralMail);
+
+      document.getElementById("openDirectGmailBtn")?.addEventListener("click", () => {
+        openGmailWeb(document.getElementById("outEmail").value.trim(), document.getElementById("outSubject").value.trim(), document.getElementById("outBody").value.trim());
+      });
+      document.getElementById("openDirectMailBtn")?.addEventListener("click", () => {
+        openMailto(document.getElementById("outEmail").value.trim(), document.getElementById("outSubject").value.trim(), document.getElementById("outBody").value.trim());
+      });
+
+      document.getElementById("openReferralGmailBtn")?.addEventListener("click", () => {
+        openGmailWeb(document.getElementById("refEmail").value.trim(), document.getElementById("refSubject").value.trim(), document.getElementById("refBody").value.trim());
+      });
+      document.getElementById("openReferralMailBtn")?.addEventListener("click", () => {
+        openMailto(document.getElementById("refEmail").value.trim(), document.getElementById("refSubject").value.trim(), document.getElementById("refBody").value.trim());
+      });
 
       document.getElementById("resetTemplatesBtn")?.addEventListener("click", clearTemplateInputs);
       document.getElementById("clearHistoryBtn")?.addEventListener("click", clearHistory);
@@ -1125,7 +1150,7 @@ RULES:
           const text = (document.getElementById(targetId)?.value || "").trim();
           await copyToClipboardSafe(text);
           const orig = btn.innerHTML;
-          btn.textContent = "Copied";
+          btn.textContent = "✅ Copied!";
           setTimeout(() => { btn.innerHTML = orig; }, 1500);
         });
       });
